@@ -300,6 +300,20 @@ function(_catalog_prompt_install PACKAGE_NAME)
   _catalog_get_var("PACKAGE_MANAGER" CATALOG_PACKAGE_MANAGER ENV)
   _catalog_get_var("PACKAGE_NAME" CATALOG_PACKAGE_NAME)
   
+  _catalog_package_installed_command("${CATALOG_PACKAGE_MANAGER}" "${CATALOG_PACKAGE_NAME}" INSTALLED_CHECK)
+  if(NOT "${INSTALLED_CHECK}" STREQUAL "")
+    execute_process(
+      COMMAND sh -c "${INSTALLED_CHECK}"
+      RESULT_VARIABLE ALREADY_INSTALLED
+      OUTPUT_QUIET ERROR_QUIET
+    )
+    if(ALREADY_INSTALLED EQUAL 0)
+      _catalog_log(STATUS "${PACKAGE_NAME}: already installed through ${CATALOG_PACKAGE_MANAGER} but not usable, trying remaining stages...")
+      set(_CATALOG_FAILED_PACKAGE_STAGE TRUE PARENT_SCOPE)
+      return()
+    endif()
+  endif()
+
   _catalog_log(STATUS "Install ${PACKAGE_NAME} using ${CATALOG_PACKAGE_MANAGER}? [y/n]")
   
   execute_process(
